@@ -1,5 +1,5 @@
 const CONFIG = {
-  SCRIPT_URL: 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzYBYvtlg2EHrS0jM-nQ_n4pCOgx6igfD7sD50hSBgsHlxs3tFItdlAorpUSRtZgRsKvA/exec',
   SPREADSHEET_ID: '1hnQPpBMDcc7pWq7z2GLOOhDRHDRilY_cMZWG2D8f31g',
   DRIVE_FOLDER_ID: '1VLaqOsUbVAQR6XtspnnIBYIna2lSdBMG',
   SCHOOL_NAME: 'โรงเรียนสุคิรินวิทยา',
