@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบนิเทศภายใน โรงเรียนสุคิรินวิทยา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div id="loginPage" class="login-container">
+    <div class="login-card">
+      <div class="logo">
+        <i class="fas fa-school" style="font-size:3rem;color:#2563eb"></i>
+        <h1>ระบบนิเทศภายใน</h1>
+        <p>โรงเรียนสุคิรินวิทยา</p>
+      </div>
+      <div class="login-tabs">
+        <button class="login-tab active" onclick="switchLoginTab('teacher')">
+          <i class="fas fa-chalkboard-teacher"></i> ครูผู้สอน
+        </button>
+        <button class="login-tab" onclick="switchLoginTab('admin')">
+          <i class="fas fa-user-shield"></i> ผู้ดูแลระบบ
+        </button>
+      </div>
+      <div id="teacherLoginForm">
+        <div class="form-group">
+          <label>ชื่อ-สกุล</label>
+          <input type="text" id="teacherNameInput" placeholder="กรอกชื่อ-สกุล">
+        </div>
+        <button class="login-btn" onclick="loginAsTeacher()">
+          <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+        </button>
+      </div>
+      <div id="adminLoginForm" style="display:none">
+        <div class="form-group">
+          <label>รหัสผ่าน</label>
+          <input type="password" id="adminPasswordInput" placeholder="กรอกรหัสผ่าน">
+        </div>
+        <button class="login-btn" onclick="loginAsAdmin()">
+          <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+        </button>
+      </div>
+      <div id="loginError" class="login-error"></div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appContainer" class="app-container">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <h2>ระบบนิเทศภายใน<br>โรงเรียนสุคิรินวิทยา</h2>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" onclick="navigate('dashboard')" data-page="dashboard">
+          <i class="fas fa-tachometer-alt"></i> แดชบอร์ด
+        </button>
+        <button class="nav-item" onclick="navigate('booking')" data-page="booking">
+          <i class="fas fa-calendar-check"></i> จองวันนิเทศ
+        </button>
+        <button class="nav-item" onclick="navigate('files')" data-page="files">
+          <i class="fas fa-upload"></i> ส่งไฟล์งาน
+        </button>
+        <button class="nav-item" onclick="navigate('evaluation')" data-page="evaluation">
+          <i class="fas fa-clipboard-check"></i> ประเมินผล
+        </button>
+        <div id="adminNav" style="display:none">
+          <hr style="border-color:rgba(255,255,255,0.1);margin:12px 20px">
+          <button class="nav-item" onclick="navigate('admin')" data-page="admin">
+            <i class="fas fa-cog"></i> จัดการระบบ
+          </button>
+          <button class="nav-item" onclick="navigate('reports')" data-page="reports">
+            <i class="fas fa-chart-bar"></i> รายงาน
+          </button>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="userDisplay" style="color:#94a3b8;font-size:0.85rem;margin-bottom:8px"></div>
+        <button class="logout-btn" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="top-bar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h1 id="pageTitle">แดชบอร์ด</h1>
+        </div>
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span id="topBarUser"></span>
+        </div>
+      </div>
+
+      <div class="page-content" id="pageContent">
+
+        <!-- Dashboard Page -->
+        <div id="page-dashboard" class="page">
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fas fa-calendar"></i> ปฏิทินการจอง</h3>
+              </div>
+              <div class="card-body">
+                <div id="calendarWidget"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fas fa-clock"></i> การจองล่าสุด</h3>
+              </div>
+              <div class="card-body">
+                <div class="table-wrapper" id="recentBookingsTable"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fas fa-file-upload"></i> ไฟล์งานล่าสุด</h3>
+              </div>
+              <div class="card-body">
+                <div class="table-wrapper" id="recentFilesTable"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fas fa-chart-pie"></i> สถิติกลุ่มสาระ</h3>
+              </div>
+              <div class="card-body" id="deptStats"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Page -->
+        <div id="page-booking" class="page" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-calendar-plus"></i> ฟอร์มจองวันนิเทศ</h3>
+            </div>
+            <div class="card-body">
+              <form id="bookingForm" onsubmit="submitBooking(event)">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>ชื่อ-สกุล ครูผู้สอน *</label>
+                    <input type="text" id="bookTeacherName" required>
+                  </div>
+                  <div class="form-group">
+                    <label>กลุ่มสาระการเรียนรู้ *</label>
+                    <select id="bookDepartment" required>
+                      <option value="">-- เลือกกลุ่มสาระ --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label>วันที่นิเทศ *</label>
+                    <input type="date" id="bookDate" required>
+                  </div>
+                  <div class="form-group">
+                    <label>ช่วงเวลา *</label>
+                    <select id="bookTime" required>
+                      <option value="">-- เลือกช่วงเวลา --</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>คาบที่ *</label>
+                    <select id="bookPeriod" required>
+                      <option value="">-- เลือกคาบ --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label>ชื่อวิชา *</label>
+                    <input type="text" id="bookSubjectName" required placeholder="เช่น คณิตศาสตร์พื้นฐาน">
+                  </div>
+                  <div class="form-group">
+                    <label>รหัสวิชา</label>
+                    <input type="text" id="bookSubjectCode" placeholder="เช่น ค21101">
+                  </div>
+                  <div class="form-group">
+                    <label>ห้องเรียน *</label>
+                    <select id="bookRoom" required>
+                      <option value="">-- เลือกห้อง --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>ระดับชั้น *</label>
+                  <select id="bookClassLevel" required>
+                    <option value="">-- เลือกระดับชั้น --</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+                  <button type="button" class="btn btn-secondary" onclick="resetBookingForm()">
+                    <i class="fas fa-undo"></i> ล้างฟอร์ม
+                  </button>
+                  <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-calendar-check"></i> จองวันนิเทศ
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card" style="margin-top:24px">
+            <div class="card-header">
+              <h3><i class="fas fa-list"></i> รายการจองของฉัน</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-wrapper" id="myBookingsTable"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Files Page -->
+        <div id="page-files" class="page" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-cloud-upload-alt"></i> ส่งไฟล์งาน</h3>
+            </div>
+            <div class="card-body">
+              <form id="fileForm" onsubmit="submitFile(event)">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>ชื่อ-สกุล ครูผู้สอน *</label>
+                    <input type="text" id="fileTeacherName" required>
+                  </div>
+                  <div class="form-group">
+                    <label>ประเภทไฟล์ *</label>
+                    <select id="fileType" required onchange="updateFileUploadArea()">
+                      <option value="">-- เลือกประเภท --</option>
+                      <option value="แผนการสอน">แผนการสอน</option>
+                      <option value="สื่อการสอน">สื่อการสอน</option>
+                      <option value="ภาพกิจกรรม">ภาพกิจกรรม</option>
+                      <option value="คลิปวิดีโอ">คลิปวิดีโอ</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" id="bookingDateGroup">
+                  <label>วันที่นิเทศ (อ้างอิง)</label>
+                  <input type="date" id="fileBookingDate">
+                </div>
+                <div id="fileUploadSection">
+                  <div class="form-group">
+                    <label>เลือกไฟล์ *</label>
+                    <div class="file-upload-area" id="fileUploadArea" onclick="document.getElementById('fileInput').click()">
+                      <i class="fas fa-cloud-upload-alt"></i>
+                      <p>คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</p>
+                      <p id="fileAcceptInfo" style="font-size:0.8rem;color:#94a3b8;margin-top:4px"></p>
+                      <div id="selectedFileName" class="file-name"></div>
+                    </div>
+                    <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(this)">
+                  </div>
+                </div>
+                <div id="videoLinkSection" style="display:none">
+                  <div class="form-group">
+                    <label>ลิงก์วิดีโอ (YouTube / Google Drive) *</label>
+                    <input type="url" id="videoLink" placeholder="https://...">
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+                  <button type="button" class="btn btn-secondary" onclick="resetFileForm()">
+                    <i class="fas fa-undo"></i> ล้างฟอร์ม
+                  </button>
+                  <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn">
+                    <i class="fas fa-upload"></i> อัพโหลด
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card" style="margin-top:24px">
+            <div class="card-header">
+              <h3><i class="fas fa-file-alt"></i> ไฟล์ที่ส่งแล้ว</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-wrapper" id="myFilesTable"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Evaluation Page -->
+        <div id="page-evaluation" class="page" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-clipboard-check"></i> บันทึกผลการประเมิน</h3>
+            </div>
+            <div class="card-body">
+              <form id="evalForm" onsubmit="submitEvaluation(event)">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>ชื่อ-สกุล ครูที่นิเทศ *</label>
+                    <input type="text" id="evalTeacherName" required>
+                  </div>
+                  <div class="form-group">
+                    <label>วันที่นิเทศ *</label>
+                    <input type="date" id="evalDate" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>จุดเด่น *</label>
+                  <textarea id="evalStrengths" rows="3" required placeholder="กรอกจุดเด่นของผู้สอน..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label>จุดพัฒนา *</label>
+                  <textarea id="evalImprovements" rows="3" required placeholder="กรอกจุดที่ควรพัฒนา..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label>ข้อเสนอแนะ</label>
+                  <textarea id="evalSuggestions" rows="2" placeholder="กรอกข้อเสนอแนะ..."></textarea>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>สรุปผล *</label>
+                    <textarea id="evalSummary" rows="2" required placeholder="สรุปผลการนิเทศ..."></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label>ระดับคุณภาพ *</label>
+                    <select id="evalQuality" required>
+                      <option value="">-- เลือกระดับ --</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+                  <button type="button" class="btn btn-secondary" onclick="resetEvalForm()">
+                    <i class="fas fa-undo"></i> ล้างฟอร์ม
+                  </button>
+                  <button type="submit" class="btn btn-success btn-lg">
+                    <i class="fas fa-save"></i> บันทึกผลการประเมิน
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card" style="margin-top:24px">
+            <div class="card-header">
+              <h3><i class="fas fa-list-check"></i> ผลการประเมินล่าสุด</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-wrapper" id="evaluationsTable"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="page-admin" class="page" style="display:none">
+          <div class="tabs" id="adminTabs">
+            <button class="tab active" onclick="switchAdminTab('manageBookings')">
+              <i class="fas fa-calendar-check"></i> จัดการการจอง
+            </button>
+            <button class="tab" onclick="switchAdminTab('reviewFiles')">
+              <i class="fas fa-file-alt"></i> ตรวจผลงาน
+            </button>
+            <button class="tab" onclick="switchAdminTab('allEvaluations')">
+              <i class="fas fa-clipboard-list"></i> ผลการประเมิน
+            </button>
+          </div>
+
+          <!-- Manage Bookings Tab -->
+          <div id="adminTab-manageBookings" class="tab-content active">
+            <div class="card">
+              <div class="card-header">
+                <h3>รายการจองทั้งหมด</h3>
+                <div style="display:flex;gap:8px">
+                  <select id="adminBookingFilter" onchange="loadAdminBookings()" style="padding:6px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:0.85rem">
+                    <option value="">ทั้งหมด</option>
+                    <option value="รอดำเนินการ">รอดำเนินการ</option>
+                    <option value="ยืนยันแล้ว">ยืนยันแล้ว</option>
+                    <option value="นิเทศแล้ว">นิเทศแล้ว</option>
+                    <option value="ปฏิเสธ">ปฏิเสธ</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-wrapper" id="adminBookingsTable"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review Files Tab -->
+          <div id="adminTab-reviewFiles" class="tab-content">
+            <div class="card">
+              <div class="card-header">
+                <h3>ไฟล์งานที่ส่งทั้งหมด</h3>
+                <select id="adminFileFilter" onchange="loadAdminFiles()" style="padding:6px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:0.85rem">
+                  <option value="">ทั้งหมด</option>
+                  <option value="รอตรวจสอบ">รอตรวจสอบ</option>
+                  <option value="ผ่าน">ผ่าน</option>
+                  <option value="ปรับปรุง">ขอแก้ไข</option>
+                </select>
+              </div>
+              <div class="card-body">
+                <div class="table-wrapper" id="adminFilesTable"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- All Evaluations Tab -->
+          <div id="adminTab-allEvaluations" class="tab-content">
+            <div class="card">
+              <div class="card-header">
+                <h3>ผลการประเมินทั้งหมด</h3>
+              </div>
+              <div class="card-body">
+                <div class="table-wrapper" id="adminEvaluationsTable"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="page-reports" class="page" style="display:none">
+          <div class="tabs" id="reportTabs">
+            <button class="tab active" onclick="switchReportTab('individual')">
+              <i class="fas fa-user"></i> รายงานรายบุคคล
+            </button>
+            <button class="tab" onclick="switchReportTab('department')">
+              <i class="fas fa-building"></i> รายงานกลุ่มสาระ
+            </button>
+          </div>
+
+          <div id="reportTab-individual" class="tab-content active">
+            <div class="card">
+              <div class="card-header">
+                <h3>รายงานรายบุคคล</h3>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>เลือกครูผู้สอน</label>
+                  <select id="reportTeacherSelect" onchange="loadIndividualReport()">
+                    <option value="">-- เลือกครู --</option>
+                  </select>
+                </div>
+                <div id="individualReportContent"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="reportTab-department" class="tab-content">
+            <div class="card">
+              <div class="card-header">
+                <h3>รายงานกลุ่มสาระการเรียนรู้</h3>
+              </div>
+              <div class="card-body">
+                <div class="table-wrapper" id="departmentReportTable"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modalContainer"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

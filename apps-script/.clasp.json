@@ -1,0 +1,13 @@
+{
+  "scriptId": "",
+  "rootDir": ".",
+  "filePushOrder": [
+    "Code.gs",
+    "appsscript.json"
+  ],
+  "ignore": [
+    ".git",
+    "node_modules",
+    ".clasp.json"
+  ]
+}
